@@ -56,6 +56,22 @@ password and is ignored by git.
 `dsmr2mqtt2.service` runs it for the heat pump meter (port 5002, fed by `dsmr-heat.service`),
 `dsmr2mqtt.service` for the mains meter (port 5001, fed by `dsmr-power.service`).
 
+### MQTT over TLS
+
+Optional keys, the same as in [stecagrid_rs485](https://github.com/Aeroid/stecagrid_rs485):
+
+| Key | Default | Meaning |
+|---|---|---|
+| `mqtt_broker_port` | `1883`, or `8883` with TLS | Port of the MQTT broker |
+| `mqtt_tls` | `true` if `mqtt_tls_ca` is set, otherwise `false` | Enables MQTT over TLS. An explicit `false` disables TLS even if `mqtt_tls_ca` is set. |
+| `mqtt_tls_ca` | – | Path to a custom CA certificate file. Without it, the system CA certificates are used. |
+
+The broker certificate is always verified. Without any of these keys the service connects
+unencrypted on port 1883 as before.
+
+    mqtt_broker_address: 'broker.example.org'
+    mqtt_tls: true
+
 ## dsmr_from_file.py
 
     python3 dsmr_from_file.py heat.dsmr 

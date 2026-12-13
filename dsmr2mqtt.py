@@ -12,6 +12,7 @@ import re
 import time
 import socket
 import json
+import ssl
 
 sys.stdout.reconfigure(encoding='latin1')
 
@@ -180,11 +181,23 @@ if __name__ == "__main__":
             if 'mqtt_username' in config:
                 mqtt_client.username_pw_set(config['mqtt_username'], password=config['mqtt_password'])
             mqtt_client.reconnect_delay_set(min_delay=1, max_delay=30)
+            # MQTT over TLS, same keys as stecagrid_rs485/steca_mqtt.py.
+            # An explicit mqtt_tls wins; if it is absent, a CA file enables TLS.
+            # Without a CA file the broker is verified against the system CAs.
+            mqtt_default_port = 1883
+            if config.get('mqtt_tls', 'mqtt_tls_ca' in config):
+                mqtt_default_port = 8883
+                if 'mqtt_tls_ca' in config:
+                    mqtt_client.tls_set(config['mqtt_tls_ca'])
+                else:
+                    mqtt_client.tls_set_context(ssl.create_default_context(purpose=ssl.Purpose.SERVER_AUTH))
+                mqtt_client.tls_insecure_set(False)
+            mqtt_broker_port = int(config.get('mqtt_broker_port', mqtt_default_port))
             is_connected = False
             while not is_connected:
                 print("MQTT not connected")
                 try:
-                    mqtt_client.connect(config['mqtt_broker_address'])
+                    mqtt_client.connect(config['mqtt_broker_address'], mqtt_broker_port)
                     is_connected = True
                 except Exception as e:
                     print("Can't connect to MQTT Broker (", config['mqtt_broker_address'] ,"):", e)
