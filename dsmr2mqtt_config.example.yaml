@@ -1,0 +1,7 @@
+mqtt_broker_address: 'broker.example.org' # Set this to your mqtt broker address
+mqtt_username: 'mqtt' # Uncomment and change this to your username if required
+mqtt_password: 'secret'
+
+client: tcp
+
+topic: DS18/GRID/EasyMeterQ3D

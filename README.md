@@ -38,6 +38,40 @@ Removes any junk and modifies the telegrams:
 - removes "*255", 
 - turns watts into kilo watts.
 
+## dsmr2mqtt.py
+
+    usage: dsmr2mqtt.py [-h] [-v] [-c CONFIG] host port
+
+Reads DSMR telegrams of an EasyMeter Q3D from a TCP port (typically a `tcp-tee-crc.py`
+instance), publishes them as JSON to `<topic>/EasyMeter_<serial>/state` and announces the
+sensors via Home Assistant MQTT discovery.
+
+Configuration is read from `dsmr2mqtt_config.yaml` in the working directory (or `-c`).
+Copy `dsmr2mqtt_config.example.yaml` and fill in your broker; the real config holds the
+password and is ignored by git.
+
+### Example
+    python3 dsmr2mqtt.py 127.0.0.1 5002
+
+`dsmr2mqtt2.service` runs it for the heat pump meter (port 5002, fed by `dsmr-heat.service`),
+`dsmr2mqtt.service` for the mains meter (port 5001, fed by `dsmr-power.service`).
+
+### MQTT over TLS
+
+Optional keys, the same as in [stecagrid_rs485](https://github.com/Aeroid/stecagrid_rs485):
+
+| Key | Default | Meaning |
+|---|---|---|
+| `mqtt_broker_port` | `1883`, or `8883` with TLS | Port of the MQTT broker |
+| `mqtt_tls` | `true` if `mqtt_tls_ca` is set, otherwise `false` | Enables MQTT over TLS. An explicit `false` disables TLS even if `mqtt_tls_ca` is set. |
+| `mqtt_tls_ca` | – | Path to a custom CA certificate file. Without it, the system CA certificates are used. |
+
+The broker certificate is always verified. Without any of these keys the service connects
+unencrypted on port 1883 as before.
+
+    mqtt_broker_address: 'broker.example.org'
+    mqtt_tls: true
+
 ## dsmr_from_file.py
 
     python3 dsmr_from_file.py heat.dsmr 

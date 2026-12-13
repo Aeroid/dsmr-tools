@@ -115,6 +115,7 @@ async def handle_client(reader, writer):
     while True:
         dsmr = await reader.read(4000)
         if not dsmr:
+            print("handle_client -> not dsmr")
             break
         dsmr = dsmr.decode('latin1')
         if (generate_evcc):
@@ -122,22 +123,24 @@ async def handle_client(reader, writer):
         if (generate_crc):
             dsmr = add_crc(dsmr)
         dsmr_available.set();
-        #print(dsmr,end="")
+        print(dsmr,end="")
 
 async def remote_tcp_connection(host, port):
     while True:
         try:
             reader, writer = await asyncio.open_connection(host, port)
             await handle_client(reader, writer)
-        except ConnectionError:
+        except ConnectionError as e:
+            print("remote_tcp_connection ", e)
             await asyncio.sleep(5)
-        except asyncio.CancelledError:
+        except asyncio.CancelledError as e:
+            print("remote_tcp_connection ", e)
             break
 
 async def serve_client(reader, writer):
     global dsmr
     global dsmr_available
-    print(writer.get_extra_info('peername'))
+    print("serve_client: ", writer.get_extra_info('peername'))
     while True:
         try:
             await dsmr_available.wait()
@@ -146,7 +149,8 @@ async def serve_client(reader, writer):
             writer.write(response.encode('latin1'))
             await writer.drain()
             dsmr_available.clear()          
-        except  (asyncio.CancelledError, ConnectionError, ConnectionResetError):
+        except (asyncio.CancelledError, ConnectionError, ConnectionResetError) as e:
+            print("serve_client ", e)
             break
 
 async def serve_latest_output(host, port):
