@@ -165,3 +165,6 @@ LOG.md
 TOPIC_*.md
 CLAUDE.md.bak-*
 .claude/
+
+# dsmr2mqtt: real config holds the MQTT password
+dsmr2mqtt_config.yaml
