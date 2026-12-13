@@ -1,9 +1,9 @@
 # dsmr-tools
 
-Small Python services around two EasyMeter Q3D electricity meters: one meters the whole
-house including the energy fed in by the solar panels, the other one is a private sub meter
-for the heat pump. Both have optical (IR) interfaces that are bridged to Ethernet, TCP port
-5000, by COM-1 boxes from co-met.info.
+Small Python services around EasyMeter Q3D electricity meters with optical (IR) interfaces
+that are bridged to Ethernet, TCP port 5000, by COM-1 boxes from co-met.info. In use here is
+a private sub meter for the heat pump; the house meter (including the energy fed in by the
+solar panels) used to be read the same way.
 
 The COM-1 boxes have a few issues
 ([see also](https://github.com/ndokter/dsmr_parser/pull/92#issue-1052354779)). The most
@@ -143,10 +143,10 @@ with `systemctl enable --now <unit>`.
 
 | Unit | Runs |
 |---|---|
-| `dsmr-power.service` | `tcp-tee-crc.py` for the house meter, serves port 5001 |
 | `dsmr-heat.service` | `tcp-tee-crc.py` for the heat pump meter, serves port 5002 |
-| `dsmr2mqtt.service` | `dsmr2mqtt.py` for the house meter (port 5001) |
 | `dsmr2mqtt2.service` | `dsmr2mqtt.py` for the heat pump meter (port 5002) |
+
+For a further meter, copy both units and change the bridge address and the port.
 
 ## License
 
